@@ -1,0 +1,14 @@
+# Changelog — database
+
+- Rewrote the skill and agent from generic placeholder content to a fully concrete, variant-aware set of conventions, matching the depth established for the `frontend`/`backend` modules (breaking change to what installing this module gives you):
+  - Stack detection: language (TS vs JS) and variant (PostgreSQL + Prisma / PostgreSQL + Knex or raw SQL / MongoDB + Mongoose) are detected from `package.json` dependencies and config files, not assumed — only the matching variant's conventions apply.
+  - Reusability and modular structure adapted for the data layer: reuse-before-build, no speculative abstraction, one schema/model file per entity, resource-scoped query modules, sensibly organized migrations.
+  - Constants extraction for enum-like values, table/collection names, and other magic strings.
+  - "One shared database client, full stop": exactly one `PrismaClient` / `knex()` instance / `mongoose.connect()` call for the whole app, imported everywhere else — never instantiated ad hoc per file or request. This is the load-bearing rule of the module, directly analogous to backend's single response envelope and frontend's single Axios client.
+  - Query optimization rules directly paralleling frontend's "query only what's needed": explicit field/column selection (no bare `findMany()`/`SELECT *`), N+1 avoidance via joins/`include`/`.populate()`, and query-level pagination instead of fetch-then-slice.
+  - Migration rules: additive/forward-only, never edit an already-applied migration, one migration per logical schema change.
+  - Dead-code removal when a field/table/collection is removed, including cleanup of migrations, model/schema definitions, constants, and now-dead query code.
+  - Variant-specific subsections (Prisma, Knex/raw SQL, Mongoose) covering schema/model location and naming, how migrations are generated/run, and — for the raw-SQL variant specifically — a hard requirement for parameterized queries with an explicit call-out of the SQL-injection risk of string-interpolated SQL.
+  - A worked Prisma before/after example fixing an ad hoc `new PrismaClient()`, a no-`select` query, and an N+1 relation fetch into the shared-client + explicit-`select` + single-`include` pattern.
+- Replaced the autonomous implementer agent with a read-only auditor, addressable as `@database-audit-agent`, matching the `frontend-audit-agent`/`backend-audit-agent` pattern: reads the companion `SKILL.md` as its checklist, detects language and variant before applying variant-specific checks, includes explicit repo-wide checks (single shared DB client instance, no raw string-interpolated SQL, no edited-in-place past migrations via git history), and produces a severity-ranked `database-audit.md` report. Tool interface changed: dropped `Edit`/`Bash`, added `Write` (report file only). The old implementer agent's behavior is not preserved.
+- Initial release of the skill and agent.

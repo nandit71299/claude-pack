@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>claude-pack</title>
+<style>
+  /* ---------------------------------------------------------------
+     Concept: a terminal-adjacent registry shelf. A slim command-bar
+     header echoes the exact CLI invocation that opens this page; a
+     tabular-nums status readout gives the scan-first summary; stacks
+     sit in a horizontally-scrolling shelf of bundles above
+     department-sectioned module lists. Every identifier — @scope,
+     module paths, the CLI-equivalent command under each row — renders
+     in monospace, so the dashboard stays visually literate with the
+     commands it mirrors.
+  ----------------------------------------------------------------*/
+  :root {
+    --paper: #f1f2ed;
+    --paper-raised: #ffffff;
+    --ink: #1c1f26;
+    --ink-soft: #565c68;
+    --ink-faint: #8a909c;
+    --line: #dcded6;
+    --line-strong: #c7c9c0;
+    --accent: #b9781f;
+    --accent-ink: #6e480f;
+    --accent-wash: #f1e2c9;
+    --success: #3f7a55;
+    --success-wash: #dfeee2;
+    --danger: #a2402c;
+    --danger-wash: #f4e0da;
+    --warn: #a2790f;
+    --warn-wash: #f4ecd6;
+
+    --font-mono: ui-monospace, "SF Mono", "Berkeley Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #14161b;
+      --paper-raised: #1b1e25;
+      --ink: #e9e8e2;
+      --ink-soft: #a3a9b4;
+      --ink-faint: #6d7280;
+      --line: #2a2d35;
+      --line-strong: #383c46;
+      --accent: #e0a34e;
+      --accent-ink: #f3cd8d;
+      --accent-wash: #362a15;
+      --success: #74b98d;
+      --success-wash: #1c2c22;
+      --danger: #d98a76;
+      --danger-wash: #322019;
+      --warn: #e0b95a;
+      --warn-wash: #332a13;
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper: #14161b;
+    --paper-raised: #1b1e25;
+    --ink: #e9e8e2;
+    --ink-soft: #a3a9b4;
+    --ink-faint: #6d7280;
+    --line: #2a2d35;
+    --line-strong: #383c46;
+    --accent: #e0a34e;
+    --accent-ink: #f3cd8d;
+    --accent-wash: #362a15;
+    --success: #74b98d;
+    --success-wash: #1c2c22;
+    --danger: #d98a76;
+    --danger-wash: #322019;
+    --warn: #e0b95a;
+    --warn-wash: #332a13;
+    color-scheme: dark;
+  }
+
+  :root[data-theme="light"] {
+    --paper: #f1f2ed;
+    --paper-raised: #ffffff;
+    --ink: #1c1f26;
+    --ink-soft: #565c68;
+    --ink-faint: #8a909c;
+    --line: #dcded6;
+    --line-strong: #c7c9c0;
+    --accent: #b9781f;
+    --accent-ink: #6e480f;
+    --accent-wash: #f1e2c9;
+    --success: #3f7a55;
+    --success-wash: #dfeee2;
+    --danger: #a2402c;
+    --danger-wash: #f4e0da;
+    --warn: #a2790f;
+    --warn-wash: #f4ecd6;
+    color-scheme: light;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  /* ---- Command bar ---- */
+  .cmdbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 24px;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper-raised);
+    flex-wrap: wrap;
+  }
+  .cmdbar-left {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--ink-soft);
+    min-width: 0;
+  }
+  .cmdbar-left .prompt { color: var(--accent); }
+  .cmdbar-left .cmd { color: var(--ink); }
+  .cmdbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-faint);
+    white-space: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 0 3px var(--success-wash);
+    flex: none;
+  }
+
+  main {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 28px 24px 64px;
+  }
+
+  /* ---- Masthead ---- */
+  .masthead {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+  .masthead h1 {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 4px;
+    letter-spacing: -0.01em;
+  }
+  .masthead p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    max-width: 46ch;
+  }
+
+  /* ---- Status readout ---- */
+  .readout {
+    display: flex;
+    gap: 28px;
+    padding: 4px 0 2px;
+  }
+  .readout-item { display: flex; flex-direction: column; gap: 2px; }
+  .readout-item .n {
+    font-family: var(--font-mono);
+    font-size: 19px;
+    font-weight: 600;
+  }
+  .readout-item .l {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--ink-faint);
+  }
+
+  section { margin-top: 34px; }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .section-head h2 {
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+    font-weight: 600;
+    margin: 0;
+  }
+  .section-head .count { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-faint); }
+
+  /* ---- Stacks shelf ---- */
+  .shelf {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin: 0 -2px;
+    scrollbar-width: thin;
+  }
+  .stack-card {
+    flex: 0 0 auto;
+    width: 232px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper-raised);
+    padding: 14px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .stack-card .label { font-size: 14px; font-weight: 600; }
+  .stack-card .modlist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .chip {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-soft);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 2px 8px;
+    line-height: 1.6;
+  }
+  .chip-warn { color: var(--warn); border-color: var(--warn); }
+  .stack-card .cli {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-faint);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .stack-card .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    gap: 8px;
+  }
+
+  /* ---- Buttons & pills ---- */
+  button {
+    font: inherit;
+    cursor: pointer;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+  button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  button:disabled { opacity: 0.55; cursor: default; }
+  .btn-install {
+    background: var(--accent);
+    color: #1c1305;
+    border-color: var(--accent);
+  }
+  .btn-install:hover:not(:disabled) { filter: brightness(1.06); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink-soft);
+    border-color: var(--line-strong);
+  }
+  .btn-ghost:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .pill-installed { background: var(--success-wash); color: var(--success); }
+  .pill-installed::before {
+    content: "";
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--success);
+  }
+
+  /* ---- Department groups ---- */
+  .dept { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--paper-raised); }
+  .dept + .dept { margin-top: 14px; }
+  .dept-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .dept-head .scope { font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; color: var(--accent-ink); }
+  .dept-head .name { font-size: 12px; color: var(--ink-faint); }
+
+  .module {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 13px 16px;
+  }
+  .module + .module { border-top: 1px solid var(--line); }
+  .module-info { min-width: 0; }
+  .module-name { font-size: 14.5px; font-weight: 600; margin: 0 0 6px; display: flex; align-items: center; gap: 7px; }
+  .module-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+  .module-cli { font-family: var(--font-mono); font-size: 11px; color: var(--ink-faint); }
+  .module-cli .prompt { color: var(--accent); }
+  .module-actions { display: flex; align-items: center; gap: 10px; flex: none; }
+
+  footer {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-faint);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* ---- Toast ---- */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 12.5px;
+    padding: 9px 16px;
+    border-radius: 7px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    max-width: 90vw;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ---- Modal ---- */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(20, 18, 12, 0.42);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    background: var(--paper-raised);
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    padding: 20px;
+    max-width: 340px;
+    width: 100%;
+  }
+  .modal h3 { margin: 0 0 6px; font-size: 15px; }
+  .modal p { margin: 0; font-size: 13px; color: var(--ink-soft); }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+
+  ::-webkit-scrollbar { height: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="cmdbar">
+  <div class="cmdbar-left">
+    <span class="prompt">$</span>
+    <span class="cmd">npx claude-pack ui</span>
+  </div>
+  <div class="cmdbar-right">
+    <span class="dot"></span>
+    <span id="host"></span>
+    <span style="color: var(--line-strong)">·</span>
+    <span id="cwd"></span>
+  </div>
+</div>
+
+<main>
+  <div class="masthead">
+    <div>
+      <h1>claude-pack</h1>
+      <p>Install skills and agents into <code>.claude/</code> for this project — one module, or one whole stack, at a time.</p>
+    </div>
+  </div>
+
+  <div class="readout" id="readout"></div>
+
+  <section>
+    <div class="section-head">
+      <h2>Stacks — install a combination at once</h2>
+      <span class="count tabular" id="stack-count"></span>
+    </div>
+    <div class="shelf" id="shelf"></div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Departments</h2>
+      <span class="count tabular" id="module-count"></span>
+    </div>
+    <div id="depts"></div>
+  </section>
+
+  <footer>
+    <span>writes to .claude/claude-pack.lock.json</span>
+    <span>claude-pack · no runtime dependencies</span>
+  </footer>
+</main>
+
+<div class="toast" id="toast"></div>
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal">
+    <h3 id="modal-title">Already installed</h3>
+    <p id="modal-body">Overwrite the existing files?</p>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="modal-cancel">Cancel</button>
+      <button class="btn-install" id="modal-confirm">Overwrite</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let state = null;
+let pendingConfirm = null;
+
+function key(dept, mod) { return `${dept}/${mod}`; }
+function isInstalled(dept, mod) {
+  return state.installed.some((e) => e.department === dept && e.module === mod);
+}
+function isStackInstalled(stack) {
+  return stack.modules.every((entry) => {
+    const [dept, mod] = entry.split('/');
+    return isInstalled(dept, mod);
+  });
+}
+
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toast.classList.remove('show'), 2200);
+}
+
+function openModal(body, onConfirm) {
+  document.getElementById('modal-body').textContent = body;
+  document.getElementById('modal-backdrop').classList.add('show');
+  pendingConfirm = onConfirm;
+}
+
+document.getElementById('modal-cancel').addEventListener('click', () => {
+  document.getElementById('modal-backdrop').classList.remove('show');
+  pendingConfirm = null;
+});
+document.getElementById('modal-confirm').addEventListener('click', () => {
+  document.getElementById('modal-backdrop').classList.remove('show');
+  if (pendingConfirm) pendingConfirm();
+  pendingConfirm = null;
+});
+
+async function loadState() {
+  const res = await fetch('/api/state');
+  state = await res.json();
+  document.getElementById('host').textContent = location.host;
+  document.getElementById('cwd').textContent = state.cwd;
+  render();
+}
+
+async function install(department, moduleSlug, overwrite) {
+  const res = await fetch('/api/install', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ department, module: moduleSlug, overwrite: Boolean(overwrite) }),
+  });
+
+  if (res.status === 409) {
+    openModal('Module already installed. Overwrite the existing files?', () => install(department, moduleSlug, true));
+    return;
+  }
+
+  const body = await res.json();
+  if (!res.ok) {
+    showToast(body.error || 'Install failed');
+    return;
+  }
+  state = body;
+  render();
+  showToast(`Installed @${department}/${moduleSlug}`);
+}
+
+async function removeModule(department, moduleSlug) {
+  const res = await fetch('/api/remove', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ department, module: moduleSlug }),
+  });
+  const body = await res.json();
+  if (!res.ok) {
+    showToast(body.error || 'Remove failed');
+    return;
+  }
+  state = body;
+  render();
+  showToast(`Removed @${department}/${moduleSlug}`);
+}
+
+async function installStack(stackName, overwrite) {
+  const res = await fetch('/api/install-stack', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ stack: stackName, overwrite: Boolean(overwrite) }),
+  });
+
+  if (res.status === 409) {
+    openModal('One or more modules in this stack are already installed. Overwrite them all?', () => installStack(stackName, true));
+    return;
+  }
+
+  const body = await res.json();
+  if (!res.ok) {
+    showToast(body.error || 'Stack install failed');
+    return;
+  }
+  state = body;
+  render();
+  showToast(`Installed stack "${stackName}"`);
+}
+
+async function removeStack(stackName, stack) {
+  for (const entry of stack.modules) {
+    const [department, moduleSlug] = entry.split('/');
+    const res = await fetch('/api/remove', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ department, module: moduleSlug }),
+    });
+    if (res.ok) state = await res.json();
+  }
+  render();
+  showToast(`Removed stack "${stackName}"`);
+}
+
+function renderReadout() {
+  const departments = { ...state.registry.departments, shared: { label: 'Shared', modules: state.registry.shared } };
+  const totalModules = Object.values(departments).reduce((n, d) => n + Object.keys(d.modules).length, 0);
+  const stackCount = Object.keys(state.registry.stacks || {}).length;
+
+  document.getElementById('readout').innerHTML = `
+    <div class="readout-item"><span class="n tabular">${state.installed.length}</span><span class="l">Installed</span></div>
+    <div class="readout-item"><span class="n tabular">${totalModules}</span><span class="l">Modules available</span></div>
+    <div class="readout-item"><span class="n tabular">${stackCount}</span><span class="l">Stacks</span></div>
+  `;
+  document.getElementById('stack-count').textContent = `${stackCount} available`;
+  document.getElementById('module-count').textContent = `${totalModules} total`;
+}
+
+function stackCard(stackName, stack) {
+  const on = isStackInstalled(stack);
+  const card = document.createElement('div');
+  card.className = 'stack-card';
+  card.innerHTML = `
+    <div class="label">${stack.label}</div>
+    <div class="modlist">${stack.modules.map((m) => `<span class="chip">${m.split('/')[1]}</span>`).join('')}</div>
+    <div class="cli">$ npx claude-pack add --stack ${stackName}</div>
+    <div class="row">
+      ${on ? '<span class="pill pill-installed">installed</span>' : '<span></span>'}
+      <button class="${on ? 'btn-ghost' : 'btn-install'}" data-stack>${on ? 'Remove' : 'Install'}</button>
+    </div>
+  `;
+  card.querySelector('[data-stack]').addEventListener('click', () => {
+    if (on) removeStack(stackName, stack);
+    else installStack(stackName);
+  });
+  return card;
+}
+
+function moduleRow(department, moduleSlug, mod) {
+  const on = isInstalled(department, moduleSlug);
+  const tags = (mod.tags || []).map((t) => `<span class="chip">${t}</span>`).join('');
+  const deprecated = mod.deprecated ? '<span class="chip chip-warn">deprecated</span>' : '';
+
+  const row = document.createElement('div');
+  row.className = 'module';
+  row.innerHTML = `
+    <div class="module-info">
+      <p class="module-name">${mod.label}</p>
+      <div class="module-tags">${tags}${deprecated}</div>
+      <div class="module-cli"><span class="prompt">$</span> npx claude-pack add @${department}/${moduleSlug}</div>
+    </div>
+    <div class="module-actions">
+      ${on ? '<span class="pill pill-installed">installed</span>' : ''}
+      <button class="${on ? 'btn-ghost' : 'btn-install'}" data-mod>${on ? 'Remove' : 'Install'}</button>
+    </div>
+  `;
+  row.querySelector('[data-mod]').addEventListener('click', () => {
+    if (on) removeModule(department, moduleSlug);
+    else install(department, moduleSlug);
+  });
+  return row;
+}
+
+function render() {
+  renderReadout();
+
+  const shelf = document.getElementById('shelf');
+  shelf.innerHTML = '';
+  for (const [stackName, stack] of Object.entries(state.registry.stacks || {})) {
+    shelf.appendChild(stackCard(stackName, stack));
+  }
+
+  const deptsEl = document.getElementById('depts');
+  deptsEl.innerHTML = '';
+  const departments = { ...state.registry.departments, shared: { label: 'Shared', modules: state.registry.shared } };
+
+  for (const [slug, dept] of Object.entries(departments)) {
+    const section = document.createElement('div');
+    section.className = 'dept';
+    const head = document.createElement('div');
+    head.className = 'dept-head';
+    head.innerHTML = `<span class="scope">@${slug}</span><span class="name">${dept.label}</span>`;
+    section.appendChild(head);
+
+    for (const [modSlug, mod] of Object.entries(dept.modules)) {
+      section.appendChild(moduleRow(slug, modSlug, mod));
+    }
+    deptsEl.appendChild(section);
+  }
+}
+
+loadState();
+</script>
+</body>
+</html>

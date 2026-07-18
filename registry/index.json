@@ -1,0 +1,191 @@
+{
+  "departments": {
+    "web-development": {
+      "label": "Web Development",
+      "modules": {
+        "frontend": {
+          "path": "departments/web-development/frontend",
+          "label": "Frontend",
+          "tags": ["react", "ui", "components", "css"],
+          "deprecated": false
+        },
+        "backend": {
+          "path": "departments/web-development/backend",
+          "label": "Backend",
+          "tags": ["api", "services", "node"],
+          "deprecated": false
+        },
+        "database": {
+          "path": "departments/web-development/database",
+          "label": "Database",
+          "tags": ["sql", "migrations", "schema"],
+          "deprecated": false
+        },
+        "devops": {
+          "path": "departments/web-development/devops",
+          "label": "DevOps",
+          "tags": ["ci", "cd", "infra", "deploy"],
+          "deprecated": false
+        },
+        "testing": {
+          "path": "departments/web-development/testing",
+          "label": "Testing",
+          "tags": ["qa", "unit-tests", "e2e"],
+          "deprecated": false
+        },
+        "directus": {
+          "path": "departments/web-development/directus",
+          "label": "Directus",
+          "tags": ["directus", "cms", "headless-cms"],
+          "deprecated": false
+        },
+        "payloadcms": {
+          "path": "departments/web-development/payloadcms",
+          "label": "PayloadCMS",
+          "tags": ["payloadcms", "cms", "headless-cms"],
+          "deprecated": false
+        },
+        "shopify": {
+          "path": "departments/web-development/shopify",
+          "label": "Shopify",
+          "tags": ["shopify", "ecommerce", "liquid", "storefront-api", "admin-api"],
+          "deprecated": false
+        },
+        "wordpress": {
+          "path": "departments/web-development/wordpress",
+          "label": "WordPress",
+          "tags": ["wordpress", "cms", "php", "headless"],
+          "deprecated": false
+        }
+      }
+    },
+    "hr": {
+      "label": "Human Resources",
+      "modules": {
+        "recruitment": {
+          "path": "departments/hr/recruitment",
+          "label": "Recruitment",
+          "tags": ["hiring", "candidates", "interviews"],
+          "deprecated": false
+        },
+        "onboarding": {
+          "path": "departments/hr/onboarding",
+          "label": "Onboarding",
+          "tags": ["new-hire", "orientation"],
+          "deprecated": false
+        },
+        "policies": {
+          "path": "departments/hr/policies",
+          "label": "Policies",
+          "tags": ["compliance", "handbook"],
+          "deprecated": false
+        }
+      }
+    },
+    "finance": {
+      "label": "Finance",
+      "modules": {
+        "reporting": {
+          "path": "departments/finance/reporting",
+          "label": "Reporting",
+          "tags": ["reports", "statements"],
+          "deprecated": false
+        },
+        "invoicing": {
+          "path": "departments/finance/invoicing",
+          "label": "Invoicing",
+          "tags": ["invoices", "billing"],
+          "deprecated": false
+        },
+        "forecasting": {
+          "path": "departments/finance/forecasting",
+          "label": "Forecasting",
+          "tags": ["projections", "budget"],
+          "deprecated": false
+        }
+      }
+    },
+    "sales": {
+      "label": "Sales",
+      "modules": {
+        "outreach": {
+          "path": "departments/sales/outreach",
+          "label": "Outreach",
+          "tags": ["email", "prospecting"],
+          "deprecated": false
+        },
+        "proposals": {
+          "path": "departments/sales/proposals",
+          "label": "Proposals",
+          "tags": ["quotes", "contracts"],
+          "deprecated": false
+        },
+        "crm": {
+          "path": "departments/sales/crm",
+          "label": "CRM",
+          "tags": ["pipeline", "accounts"],
+          "deprecated": false
+        }
+      }
+    }
+  },
+  "shared": {
+    "writing": {
+      "path": "shared/writing",
+      "label": "Writing",
+      "tags": ["editing", "docs", "copy"]
+    },
+    "ai-prompting": {
+      "path": "shared/ai-prompting",
+      "label": "AI Prompting",
+      "tags": ["prompt-engineering", "llm"]
+    },
+    "data-analysis": {
+      "path": "shared/data-analysis",
+      "label": "Data Analysis",
+      "tags": ["analytics", "spreadsheets"]
+    }
+  },
+  "stacks": {
+    "react-node": {
+      "label": "React + Node",
+      "modules": ["web-development/frontend", "web-development/backend"]
+    },
+    "next-node": {
+      "label": "Next.js + Node",
+      "modules": ["web-development/frontend", "web-development/backend"]
+    },
+    "react-directus": {
+      "label": "React + Directus",
+      "modules": ["web-development/frontend", "web-development/directus"]
+    },
+    "next-directus": {
+      "label": "Next.js + Directus",
+      "modules": ["web-development/frontend", "web-development/directus"]
+    },
+    "directus": {
+      "label": "Directus (standalone)",
+      "modules": ["web-development/directus"]
+    },
+    "react-payloadcms": {
+      "label": "React + PayloadCMS",
+      "modules": ["web-development/frontend", "web-development/payloadcms"]
+    },
+    "next-payloadcms": {
+      "label": "Next.js + PayloadCMS",
+      "modules": ["web-development/frontend", "web-development/payloadcms"]
+    },
+    "payloadcms": {
+      "label": "PayloadCMS (standalone)",
+      "modules": ["web-development/payloadcms"]
+    },
+    "shopify": {
+      "label": "Shopify",
+      "modules": ["web-development/shopify"]
+    },
+    "wordpress": {
+      "label": "WordPress",
+      "modules": ["web-development/wordpress"]
+    }
+  }
+}
