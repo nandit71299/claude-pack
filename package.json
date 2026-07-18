@@ -1,9 +1,9 @@
 {
-  "name": "claude-pack",
+  "name": "claude-packs",
   "version": "1.0.0",
   "description": "Distribute Claude skills, agents, and tools across any codebase.",
   "bin": {
-    "claude-pack": "bin/cli.js"
+    "claude-packs": "bin/cli.js"
   },
   "files": [
     "bin",
@@ -15,6 +15,5 @@
   "engines": {
     "node": ">=18"
   },
-  "license": "UNLICENSED",
-  "private": true
+  "license": "MIT"
 }

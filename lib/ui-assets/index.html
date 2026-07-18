@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>claude-pack</title>
+<title>claude-packs</title>
 <style>
   /* ---------------------------------------------------------------
      Concept: a terminal-adjacent registry shelf. A slim command-bar
@@ -413,7 +413,7 @@
 <div class="cmdbar">
   <div class="cmdbar-left">
     <span class="prompt">$</span>
-    <span class="cmd">npx claude-pack ui</span>
+    <span class="cmd">npx claude-packs ui</span>
   </div>
   <div class="cmdbar-right">
     <span class="dot"></span>
@@ -426,7 +426,7 @@
 <main>
   <div class="masthead">
     <div>
-      <h1>claude-pack</h1>
+      <h1>claude-packs</h1>
       <p>Install skills and agents into <code>.claude/</code> for this project — one module, or one whole stack, at a time.</p>
     </div>
   </div>
@@ -451,7 +451,7 @@
 
   <footer>
     <span>writes to .claude/claude-pack.lock.json</span>
-    <span>claude-pack · no runtime dependencies</span>
+    <span>claude-packs · no runtime dependencies</span>
   </footer>
 </main>
 
@@ -609,7 +609,7 @@ function stackCard(stackName, stack) {
   card.innerHTML = `
     <div class="label">${stack.label}</div>
     <div class="modlist">${stack.modules.map((m) => `<span class="chip">${m.split('/')[1]}</span>`).join('')}</div>
-    <div class="cli">$ npx claude-pack add --stack ${stackName}</div>
+    <div class="cli">$ npx claude-packs add --stack ${stackName}</div>
     <div class="row">
       ${on ? '<span class="pill pill-installed">installed</span>' : '<span></span>'}
       <button class="${on ? 'btn-ghost' : 'btn-install'}" data-stack>${on ? 'Remove' : 'Install'}</button>
@@ -633,7 +633,7 @@ function moduleRow(department, moduleSlug, mod) {
     <div class="module-info">
       <p class="module-name">${mod.label}</p>
       <div class="module-tags">${tags}${deprecated}</div>
-      <div class="module-cli"><span class="prompt">$</span> npx claude-pack add @${department}/${moduleSlug}</div>
+      <div class="module-cli"><span class="prompt">$</span> npx claude-packs add @${department}/${moduleSlug}</div>
     </div>
     <div class="module-actions">
       ${on ? '<span class="pill pill-installed">installed</span>' : ''}

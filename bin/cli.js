@@ -60,7 +60,7 @@ async function main() {
       break;
     default:
       error(`Unknown command: ${command || '(none)'}`);
-      console.log('Usage: npx claude-pack <add|list|remove|update|ui> ...');
+      console.log('Usage: npx claude-packs <add|list|remove|update|ui> ...');
       process.exitCode = 1;
   }
 }

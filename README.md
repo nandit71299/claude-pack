@@ -1,8 +1,8 @@
-# claude-pack
+# claude-packs
 
 **Install production-grade Claude Code skills and agents into any codebase, one command at a time — or one whole tech stack at a time.**
 
-`claude-pack` distributes a curated library of [Claude Code](https://claude.com/claude-code) skills and agents, modelled after the `shadcn/ui` `add` command: point it at your project, name what you're building with, and it drops in `.claude/skills/` and `.claude/agents/` files that teach Claude your stack's production conventions — component structure, API design, database access, CI/CD, security basics — and an agent that audits your codebase against them on demand.
+`claude-packs` distributes a curated library of [Claude Code](https://claude.com/claude-code) skills and agents, modelled after the `shadcn/ui` `add` command: point it at your project, name what you're building with, and it drops in `.claude/skills/` and `.claude/agents/` files that teach Claude your stack's production conventions — component structure, API design, database access, CI/CD, security basics — and an agent that audits your codebase against them on demand.
 
 No versioning, no runtime dependencies, no lock-in. Everything is plain Markdown your team can read, edit, and own.
 
@@ -10,7 +10,7 @@ No versioning, no runtime dependencies, no lock-in. Everything is plain Markdown
 
 ## Why this exists
 
-Most teams re-explain the same conventions to an AI agent in every new chat: "we use default exports," "always go through the shared API client," "don't hardcode secrets," "one migration per change." `claude-pack` turns that tribal knowledge into an installable, versionable-in-your-own-repo artifact:
+Most teams re-explain the same conventions to an AI agent in every new chat: "we use default exports," "always go through the shared API client," "don't hardcode secrets," "one migration per change." `claude-packs` turns that tribal knowledge into an installable, versionable-in-your-own-repo artifact:
 
 - **A `SKILL.md`** documents the conventions for a given stack/domain — concrete rules, real anti-pattern → correct-pattern examples, not generic advice.
 - **A companion `AGENT.md`** is a read-only auditor that checks your codebase against exactly those documented conventions and reports back a severity-ranked list of findings — it never edits your code.
@@ -25,14 +25,14 @@ Because the audit agents are strictly read-only, it's safe to install and run ag
 No global install required:
 
 ```bash
-npx claude-pack add @web-development/frontend
+npx claude-packs add @web-development/frontend
 ```
 
 Or install the CLI once:
 
 ```bash
-npm install -g claude-pack
-claude-pack add @web-development/frontend
+npm install -g claude-packs
+claude-packs add @web-development/frontend
 ```
 
 ---
@@ -41,28 +41,28 @@ claude-pack add @web-development/frontend
 
 ```bash
 # Install one module
-npx claude-pack add @web-development/frontend
+npx claude-packs add @web-development/frontend
 
 # Install everything a whole stack needs, in one shot
-npx claude-pack add --stack next-node
+npx claude-packs add --stack next-node
 
 # No idea what you need? Walk through an interactive picker
-npx claude-pack add
+npx claude-packs add
 
 # See what's available
-npx claude-pack list
-npx claude-pack list --stacks
-npx claude-pack list @web-development
+npx claude-packs list
+npx claude-packs list --stacks
+npx claude-packs list @web-development
 
 # See what's installed in the current project
-npx claude-pack list --installed
+npx claude-packs list --installed
 
 # Remove or refresh a module
-npx claude-pack remove @web-development/frontend
-npx claude-pack update
+npx claude-packs remove @web-development/frontend
+npx claude-packs update
 
 # Or skip the CLI entirely — browse and install from a local dashboard
-npx claude-pack ui
+npx claude-packs ui
 ```
 
 Once installed, ask Claude Code to use it directly — e.g. *"use `@frontend-audit-agent` to audit this codebase"* — or just describe the task ("audit our frontend against our conventions") and the matching agent activates on its own.
@@ -94,7 +94,7 @@ Once installed, ask Claude Code to use it directly — e.g. *"use `@frontend-aud
 | `sales` | `outreach`, `proposals`, `crm` |
 | `shared` | `writing`, `ai-prompting`, `data-analysis` |
 
-Run `npx claude-pack list` any time for the current, authoritative list — this table can drift, the CLI output can't.
+Run `npx claude-packs list` any time for the current, authoritative list — this table can drift, the CLI output can't.
 
 ---
 
@@ -116,7 +116,7 @@ A **stack** bundles the modules a real project needs together, so you don't have
 | `wordpress` | `wordpress` |
 
 ```bash
-npx claude-pack add --stack react-directus
+npx claude-packs add --stack react-directus
 ```
 
 Framework differentiation (React vs. Next.js, Express vs. NestJS, etc.) happens inside each module's own stack-detection, not in the stack definition — a stack is just "install these modules together."
@@ -128,9 +128,9 @@ Framework differentiation (React vs. Next.js, Express vs. NestJS, etc.) happens 
 ### `add`
 
 ```bash
-npx claude-pack add @<department>/<module>   # install one module
-npx claude-pack add --stack <name>            # install a whole stack
-npx claude-pack add                           # interactive department → module picker
+npx claude-packs add @<department>/<module>   # install one module
+npx claude-packs add --stack <name>            # install a whole stack
+npx claude-packs add                           # interactive department → module picker
 ```
 
 Installs everything the module has — `SKILL.md`/`AGENT.md` plus any supporting `scripts/`/`tools/`. There's no partial install: if a module ships both a skill and an agent, the agent needs the skill to function, so you always get both. Prompts before overwriting an existing install.
@@ -138,30 +138,30 @@ Installs everything the module has — `SKILL.md`/`AGENT.md` plus any supporting
 ### `list`
 
 ```bash
-npx claude-pack list                    # every available module
-npx claude-pack list @web-development    # modules in one department
-npx claude-pack list --stacks           # every available stack
-npx claude-pack list --installed        # what's installed in this project
+npx claude-packs list                    # every available module
+npx claude-packs list @web-development    # modules in one department
+npx claude-packs list --stacks           # every available stack
+npx claude-packs list --installed        # what's installed in this project
 ```
 
 ### `remove`
 
 ```bash
-npx claude-pack remove @<department>/<module>
+npx claude-packs remove @<department>/<module>
 ```
 
 ### `update`
 
 ```bash
-npx claude-pack update                            # refresh every installed module
-npx claude-pack update @<department>/<module>     # refresh one module
+npx claude-packs update                            # refresh every installed module
+npx claude-packs update @<department>/<module>     # refresh one module
 ```
 
 ### `ui`
 
 ```bash
-npx claude-pack ui                # start the dashboard on the first available port
-npx claude-pack ui --port 4523    # pin a specific port
+npx claude-packs ui                # start the dashboard on the first available port
+npx claude-packs ui --port 4523    # pin a specific port
 ```
 
 Starts a local, `127.0.0.1`-only web dashboard (no external dependencies — plain `node:http`) and opens it in your browser. It lists every department, module, and stack, shows what's already installed in the current project, and lets you install/reinstall/remove directly from the page — every action calls straight into the same `add`/`remove` logic the CLI uses, so behavior is identical either way. Installing over an existing module prompts for confirmation in the browser instead of the terminal. Runs until you stop it with Ctrl+C.
@@ -183,11 +183,11 @@ departments/<department>/<module>/
 
 Installing a module copies `SKILL.md` (+ `scripts/`) into `.claude/skills/<department>/<module>/` and `AGENT.md` (+ `tools/`) into `.claude/agents/<department>/<module>/` in your project — nothing else is touched.
 
-Because there's no versioning, a module's conventions evolve in place. `CHANGELOG.md` is the record of what changed; re-run `npx claude-pack update` to pick up the latest.
+Because there's no versioning, a module's conventions evolve in place. `CHANGELOG.md` is the record of what changed; re-run `npx claude-packs update` to pick up the latest.
 
 ---
 
-## Extending claude-pack
+## Extending claude-packs
 
 Registering a new module means adding it to `registry/index.json` first, then writing its `SKILL.md`/`AGENT.md` following the templates in `CLAUDE.md`. If you're working in this repo directly, its own `.claude/agents/module-builder.md` is an interactive scaffolding agent for exactly this — ask it to build you a new module and it'll interview you for the specifics rather than filling in generic placeholder text.
 
